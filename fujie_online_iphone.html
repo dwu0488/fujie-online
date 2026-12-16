@@ -3,81 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>浮界 Online｜iPhone Prototype 0.2</title>
+<meta name="theme-color" content="#08101e">
+<title>浮界 Online：Beyond the Sky</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ca9b8;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}
-#hud{position:fixed;z-index:3;top:env(safe-area-inset-top,10px);left:10px;padding:9px 11px;width:190px;border:1px solid #ffffff55;border-radius:12px;background:#071321c9;backdrop-filter:blur(7px);font-size:12px;line-height:1.5;pointer-events:none}
-#hud b{color:#f3d28b;font-size:14px}.bar{height:7px;background:#465363;border-radius:8px;overflow:hidden;margin:2px 0 5px}.fill{height:100%;width:100%;background:#df5360}.stam{background:#e8c45e}
-#hint{position:fixed;z-index:3;right:10px;top:env(safe-area-inset-top,10px);background:#071321c9;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;font-size:11px;max-width:150px;line-height:1.5;pointer-events:none}
-#cross{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#ffffffbb;pointer-events:none}
-#joy{position:fixed;z-index:4;left:22px;bottom:calc(24px + env(safe-area-inset-bottom));width:126px;height:126px;border-radius:50%;background:#07132155;border:2px solid #ffffff88;touch-action:none}
-#nub{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#e6c477bb;border:2px solid #fff;box-shadow:0 2px 10px #0006}
-.action{position:fixed;z-index:4;border:1px solid #ffffffaa;border-radius:50%;background:#071321bb;color:white;display:grid;place-items:center;font-weight:700;touch-action:none}
-#attack{right:24px;bottom:calc(34px + env(safe-area-inset-bottom));width:78px;height:78px;background:#9b3e39dd;font-size:15px}
-#jump{right:112px;bottom:calc(40px + env(safe-area-inset-bottom));width:58px;height:58px;font-size:12px}
-#msg{position:fixed;z-index:5;left:50%;bottom:27%;transform:translateX(-50%);padding:9px 14px;background:#071321dd;border:1px solid #f3d28b99;border-radius:10px;opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none;font-size:13px}
-#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:linear-gradient(#081426bb,#081426ee),radial-gradient(circle at 50% 35%,#547b91,#101b2d)}
-#panel{max-width:440px;padding:25px 22px;border:1px solid #ffffff55;border-radius:18px;background:#081321ee;box-shadow:0 20px 70px #0008}
-h1{margin:0 0 7px;color:#f3d28b;letter-spacing:2px;font-size:27px}p{line-height:1.65;font-size:14px}small{color:#b8c8d8}
-button{border:0;border-radius:12px;padding:13px 22px;background:#e2bd70;color:#201b12;font-weight:800;font-size:16px;width:100%}
-#footer{position:fixed;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);font-size:10px;color:#ffffffaa;white-space:nowrap;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08101e;color:#eef5ff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}.panel{background:#09172bd9;border:1px solid #9cc8ed44;border-radius:13px;box-shadow:0 7px 24px #0008;backdrop-filter:blur(9px)}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#brand{padding:9px 12px;font-weight:900;letter-spacing:1px;color:#ffe6a4;font-size:14px}small{display:block;color:#9eb5d0;font-size:9px;font-weight:500;letter-spacing:.5px;margin-top:3px}#floor{padding:8px 12px;text-align:center;color:#f8d88d;font-weight:900;font-size:20px}#floor small{color:#c1d1e4}
+#stats{margin-top:8px;width:min(225px,65vw);padding:9px 10px;font-size:11px}.stat{display:flex;justify-content:space-between;margin-bottom:5px}.bar{height:7px;background:#27384d;border-radius:8px;overflow:hidden;margin-bottom:7px}.fill{height:100%;transition:width .2s}#hp{background:linear-gradient(90deg,#df435f,#ff9b8c)}#xp{background:linear-gradient(90deg,#368fff,#9be6ff)}
+#enemy{display:none;position:absolute;top:calc(env(safe-area-inset-top) + 112px);left:50%;transform:translateX(-50%);width:min(260px,72vw);padding:8px 12px;text-align:center;font-size:12px;font-weight:800}#enemybar{height:6px;background:#492333;border-radius:8px;margin-top:6px;overflow:hidden}#enemyfill{height:100%;background:#ff526f;width:100%}
+#hint{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:11px;text-shadow:0 2px 6px #000;white-space:nowrap;color:#d9eaff;opacity:.85}
+#menus{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:5px;pointer-events:auto}.mini,.btn{border:1px solid #9bc5e655;border-radius:9px;background:#132944;color:#eff7ff;padding:8px 10px;font-size:11px;font-weight:700}
+#stick{position:absolute;left:22px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:112px;height:112px;border:1px solid #d8efff55;border-radius:50%;background:#8ab6df22;pointer-events:auto;touch-action:none}#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#d8efffcc,#6997c799);border:1px solid #e8f5ff99}
+#actions{position:absolute;right:15px;bottom:calc(env(safe-area-inset-bottom) + 22px);display:grid;grid-template-columns:64px 64px;gap:9px;pointer-events:auto}.action{height:64px;width:64px;border-radius:50%;border:1px solid #c5e3ff77;background:radial-gradient(circle at 35% 25%,#42688d,#101b31);color:white;font-size:11px;font-weight:800;touch-action:manipulation}.action b{display:block;font-size:20px}.action:active{transform:scale(.93)}#attack{grid-column:2;grid-row:1 / span 2;width:76px;height:76px;align-self:center;background:radial-gradient(circle at 35% 25%,#a65a34,#291a22);border-color:#ffca7d}#dash{background:radial-gradient(circle at 35% 25%,#287b9c,#101b31)}#skill{background:radial-gradient(circle at 35% 25%,#6941a1,#17132c)}
+#toast{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#081323ed;border:1px solid #eacb7b88;padding:10px 15px;border-radius:11px;color:#ffe8a5;font-weight:800;font-size:12px;opacity:0;transition:opacity .2s;white-space:nowrap;text-align:center}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#020611bb;z-index:5;padding:16px;touch-action:auto}#modal.show{display:flex}#card{width:min(430px,100%);max-height:82vh;overflow:auto;padding:17px;background:linear-gradient(145deg,#172a47,#081323);border:1px solid #a8c9e666;border-radius:17px}#mtitle{font-size:19px;font-weight:900;color:#f6df9e;margin-bottom:12px}#mbody{font-size:13px;color:#d7e5f6;line-height:1.65}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.btn.gold{background:#63451f;border-color:#e8c77a;color:#ffe9b1}.item{display:flex;justify-content:space-between;padding:8px;margin:6px 0;border:1px solid #ffffff1c;border-radius:9px}.SSR{color:#ff83a6}.SR{color:#d3a0ff}.S{color:#80c9ff}.A{color:#a9dcae}
+@media(min-width:700px){#stick{left:38px;bottom:32px}#actions{right:35px;bottom:32px}}
 </style>
 </head>
 <body>
-<div id="hud"><b>浮界 Online</b>　<span id="lv">LV.1</span><br>HP <span id="hpv">100/100</span><div class="bar"><div id="hp" class="fill"></div></div>耐力 <span id="stv">100/100</span><div class="bar"><div id="st" class="fill stam"></div></div>EXP <span id="expv">0/100</span><br><small>旅人短劍・晨霧草原</small></div>
-<div id="hint">左側搖桿：移動<br>拖曳右側畫面：轉動視角<br>攻擊：揮劍　跳躍：跳起</div>
-<div id="cross">＋</div>
-<div id="joy"><div id="nub"></div></div>
-<div id="attack" class="action">攻擊</div><div id="jump" class="action">跳躍</div>
-<div id="msg"></div><div id="footer">Prototype 0.2 ・ 觸控測試版</div>
-<div id="start"><div id="panel"><h1>浮界 Online</h1><p><b>iPhone 觸控測試版 0.2</b></p><p>歡迎來到晨霧草原。使用左下角搖桿移動，手指在畫面右側滑動來轉動視角。靠近青苔獸後按「攻擊」即可揮劍。</p><p><small>請使用 Safari 開啟並保持網路連線。這是單人原型，尚未包含多人連線、雲端存檔或完整 MMORPG 系統。</small></p><button id="go">進入世界</button></div></div>
+<div id="game"></div>
+<div id="hud">
+ <div id="top"><div><div id="brand" class="panel">浮界 ONLINE<small>BEYOND THE SKY · SOLO ADVENTURE</small></div><div id="stats" class="panel"><div class="stat"><span id="lv">Lv.1 冒險者</span><span id="gold">◈ 100 G</span></div><div class="bar"><div id="hp" class="fill" style="width:100%"></div></div><div class="stat"><span id="hptext">HP 100 / 100</span><span id="xptext">EXP 0%</span></div><div class="bar"><div id="xp" class="fill" style="width:0%"></div></div></div></div><div id="floor" class="panel">01 / 100<small>晨霧草原</small></div></div>
+ <div id="enemy" class="panel"><span id="enemyname">怪物</span><div id="enemybar"><div id="enemyfill"></div></div></div>
+ <div id="hint">拖曳右側畫面轉動視角 · 搖桿移動</div>
+ <div id="menus"><button class="mini" onclick="menu('bag')">背包</button><button class="mini" onclick="menu('shop')">商城</button><button class="mini" onclick="menu('chest')">寶箱</button></div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="actions"><button id="dash" class="action"><b>➤</b>衝刺</button><button id="skill" class="action"><b>✦</b>劍技</button><button id="attack" class="action"><b>⚔</b>攻擊</button></div>
+ <div id="toast"></div>
+</div>
+<div id="modal"><div id="card"><div id="mtitle"></div><div id="mbody"></div><div id="macts" class="actions"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8c9);scene.fog=new THREE.Fog(0x9bb8c9,28,105);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,8);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xddeeff,0x526044,2.1));const sun=new THREE.DirectionalLight(0xffedc2,1.8);sun.position.set(-18,30,14);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x587b55,roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
-const island=new THREE.Mesh(new THREE.CylinderGeometry(13,8,5,8),new THREE.MeshStandardMaterial({color:0x586b68}));island.position.set(0,-5,-55);scene.add(island);
-const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.7,12,8),new THREE.MeshStandardMaterial({color:0xb8b4a2}));tower.position.set(0,6,-55);scene.add(tower);
-const roof=new THREE.Mesh(new THREE.ConeGeometry(2.1,3,8),new THREE.MeshStandardMaterial({color:0x7c4d48}));roof.position.set(0,13.5,-55);scene.add(roof);
-for(let i=0;i<48;i++){let x=(Math.random()-.5)*95,z=-Math.random()*88;if(Math.abs(x)<5&&z>-18)continue;let t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,1.8,5),new THREE.MeshStandardMaterial({color:0x604b36}));t.position.set(x,.9,z);scene.add(t);let c=new THREE.Mesh(new THREE.DodecahedronGeometry(.95+Math.random()*.4),new THREE.MeshStandardMaterial({color:i%2?0x426b4c:0x557d50}));c.position.set(x,2.1,z);scene.add(c);}
-const sword=new THREE.Group();camera.add(sword);sword.position.set(.43,-.4,-.72);
-const metal=new THREE.MeshStandardMaterial({color:0xdce8ed,metalness:.7,roughness:.25});const handle=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.32,7),new THREE.MeshStandardMaterial({color:0x51372a}));handle.rotation.x=Math.PI/2;handle.position.z=.12;sword.add(handle);
-const guard=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.08),new THREE.MeshStandardMaterial({color:0xc69b4e,metalness:.5}));guard.position.z=-.04;sword.add(guard);
-const blade=new THREE.Mesh(new THREE.BoxGeometry(.1,.065,.78),metal);blade.position.z=-.48;sword.add(blade);
-const enemies=[];function makeEnemy(x,z){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.DodecahedronGeometry(.7,1),new THREE.MeshStandardMaterial({color:0x668b73}));body.position.y=.72;g.add(body);let eyes=new THREE.MeshStandardMaterial({color:0xffd46b,emissive:0x6b3c00});for(let ex of [-.22,.22]){let e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),eyes);e.position.set(ex,1,-.56);g.add(e);}for(let ex of [-.36,.36]){let h=new THREE.Mesh(new THREE.ConeGeometry(.12,.4,5),new THREE.MeshStandardMaterial({color:0xd8d0b4}));h.position.set(ex,1.3,0);g.add(h);}g.position.set(x,0,z);scene.add(g);enemies.push({g,hp:50,alive:true,hit:0,attack:0});}
-makeEnemy(-3,-9);makeEnemy(4,-15);makeEnemy(0,-25);makeEnemy(-8,-30);
-for(let i=0;i<22;i++){let r=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.35),new THREE.MeshStandardMaterial({color:0x777e78}));r.position.set((Math.random()-.5)*65,.15,-Math.random()*65);r.scale.y=.55;scene.add(r);}
-let hp=100,stamina=100,exp=0,level=1,yaw=0,pitch=0,vy=0,grounded=true,swing=0,damageCD=0,started=false;
-const $=id=>document.getElementById(id);function hud(){$('hp').style.width=hp+'%';$('st').style.width=stamina+'%';$('hpv').textContent=Math.ceil(hp)+'/100';$('stv').textContent=Math.ceil(stamina)+'/100';$('expv').textContent=exp+'/'+(level*100);$('lv').textContent='LV.'+level;}
-let msgTimer;function say(t){$('msg').textContent=t;$('msg').style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('msg').style.opacity=0,1500);}
-$('go').addEventListener('click',()=>{$('start').style.display='none';started=true;say('探索開始！前方有青苔獸。');});
-let joyId=null,joyVec={x:0,y:0};const joy=$('joy'),nub=$('nub');
-function setJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}joyVec.x=dx/max;joyVec.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;}
-function resetJoy(){joyId=null;joyVec={x:0,y:0};nub.style.transform='translate(0,0)';}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(joyId);setJoy(e);});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId){e.preventDefault();setJoy(e);}});
-joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
-let lookId=null,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(!started||e.clientX<innerWidth*.36)return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId);});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch-=dy*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch));camera.rotation.set(pitch,yaw,0,'YXZ');});
-function endLook(e){if(e.pointerId===lookId)lookId=null;}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
-function attack(){if(!started||swing>0||stamina<20)return;swing=.34;stamina-=20;}
-$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack();});$('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(started&&grounded){vy=6;grounded=false;}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){
- const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let m=new THREE.Vector3().addScaledVector(f,-joyVec.y).addScaledVector(r,joyVec.x);if(m.lengthSq()>0){m.normalize();camera.position.addScaledVector(m,dt*4.6);}
- camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-78,15);vy-=14*dt;camera.position.y+=vy*dt;if(camera.position.y<=1.7){camera.position.y=1.7;vy=0;grounded=true;}
- if(swing>0){swing-=dt;const p=1-swing/.34;sword.rotation.x=-Math.sin(p*Math.PI)*1.2;sword.rotation.y=-Math.sin(p*Math.PI)*.5;if(swing<.2&&swing>.16){let target=null,best=3.4;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));for(const en of enemies){if(!en.alive)continue;let d=en.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));let dir=new THREE.Vector3().subVectors(en.g.position,camera.position).normalize();if(d<best&&forward.dot(dir)>.15){best=d;target=en;}}if(target){target.hp-=25;target.hit=.18;say('命中！怪物 HP -25');if(target.hp<=0){target.alive=false;scene.remove(target.g);exp+=50;say('擊敗青苔獸！ EXP +50');if(exp>=level*100){exp-=level*100;level++;say('升級！LV.'+level);}hud();}}}}
- else{sword.rotation.x=THREE.MathUtils.lerp(sword.rotation.x,0,.22);sword.rotation.y=THREE.MathUtils.lerp(sword.rotation.y,0,.22);}
- stamina=Math.min(100,stamina+dt*11);
- for(const en of enemies){if(!en.alive)continue;const pos=new THREE.Vector3(camera.position.x,0,camera.position.z),delta=new THREE.Vector3().subVectors(pos,en.g.position),d=delta.length();if(en.hit>0){en.hit-=dt;en.g.position.addScaledVector(delta.normalize(),dt*2.5);}else if(d<13&&d>1.5){delta.normalize();en.g.position.addScaledVector(delta,dt*1.15);en.g.rotation.y=Math.atan2(delta.x,delta.z);}if(d<1.7){en.attack-=dt;if(en.attack<=0&&damageCD<=0){hp=Math.max(0,hp-7);damageCD=1;en.attack=1.3;say('受到攻擊！HP -7');hud();if(hp<=0){say('你倒下了，重新整理頁面再試一次。');started=false;$('start').style.display='grid';}}}en.g.position.y=Math.sin(clock.elapsedTime*2+en.g.position.x)*.06;}
- damageCD=Math.max(0,damageCD-dt);hud();
- }renderer.render(scene,camera);}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const biomes=[
+['晨霧草原',0x789c78,0x203b35,['草原野狼','尖牙哥布林','巨角野豬']],
+['幽暗森林',0x315c45,0x10251f,['腐化樹妖','影狼','毒孢菇怪']],
+['古代遺跡',0x8b826b,0x34302a,['石像守衛','遺跡飛蠍','符文魔像']],
+['深淵地城',0x493b5e,0x171126,['骸骨戰士','怨靈','縫合巨獸']],
+['赤炎火山',0xa94c2c,0x3a1711,['熔岩犬','火焰惡魔','熔岩巨人']],
+['永凍雪域',0x8cb8d1,0x1b3049,['霜牙狼','冰晶蜘蛛','冰霜巨龍']],
+['魔界領土',0x69334f,0x260d25,['墮落騎士','血翼蝠魔','深淵領主']],
+['天空神殿',0xb4a66d,0x3d3850,['神殿守衛','聖光獅鷲','墮天使']],
+['虛空世界',0x544a91,0x17112d,['虛空獵手','裂界觸手','混沌巨獸']],
+['世界終焉',0x8e3549,0x250b19,['終焉守門者','災厄巨龍','世界吞噬者']]
+];
+const defaults={floor:1,level:1,xp:0,gold:100,hp:100,maxHp:100,atk:16,kills:0,inventory:[],costume:'初心旅裝',owned:['初心旅裝'],chestTokens:0};
+let state={...defaults};try{const old=JSON.parse(localStorage.getItem('fujie_save_v1'));if(old)state={...state,...old}}catch(e){}
+const save=()=>{try{localStorage.setItem('fujie_save_v1',JSON.stringify(state))}catch(e){}};
+let scene,camera,renderer,player,sword,enemy,enemyData,clock=new THREE.Clock(),yaw=0,pitch=-.12,moveX=0,moveY=0,drag=false,lastX=0,lastY=0,particles=[],attackCD=0,skillCD=0,dashCD=0,invul=0,shake=0;
+const deco=[];
+function init(){
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc3e1ff,0x303020,2));let sun=new THREE.DirectionalLight(0xffdfad,2);sun.position.set(-5,12,8);scene.add(sun);
+ player=new THREE.Group();scene.add(player);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.78,4,8),new THREE.MeshStandardMaterial({color:0x263e63,roughness:.7}));torso.position.y=.86;player.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),new THREE.MeshStandardMaterial({color:0xe4bda1}));head.position.y=1.55;player.add(head);
+ const cape=new THREE.Mesh(new THREE.BoxGeometry(.48,.82,.07),new THREE.MeshStandardMaterial({color:0x14233c}));cape.position.set(0,1.02,.28);player.add(cape);
+ sword=new THREE.Group();let blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.95,.04),new THREE.MeshStandardMaterial({color:0xbdeaff,metalness:.7,roughness:.22,emissive:0x174c75}));blade.position.y=.52;sword.add(blade);let guard=new THREE.Mesh(new THREE.BoxGeometry(.26,.07,.09),new THREE.MeshStandardMaterial({color:0xd6b36c,metalness:.6}));guard.position.y=.08;sword.add(guard);sword.position.set(.44,1.02,-.12);player.add(sword);
+ makeWorld();spawnEnemy();resize();updateHUD();animate();
+}
+function makeWorld(){
+ for(const o of deco)scene.remove(o);deco.length=0;
+ const idx=Math.floor((state.floor-1)/10),b=biomes[idx];scene.background=new THREE.Color(b[2]);scene.fog=new THREE.Fog(b[2],17,55);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:b[1],roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);deco.push(ground);
+ const grid=new THREE.GridHelper(100,35,0xffffff22,0xffffff0c);grid.position.y=-.06;scene.add(grid);deco.push(grid);
+ for(let i=0;i<18;i++){let a=i/18*Math.PI*2,r=8+(i%4)*2,x=Math.cos(a)*r,z=Math.sin(a)*r,m;
+ if([4,9].includes(idx))m=new THREE.Mesh(new THREE.ConeGeometry(.7,1.9,5),new THREE.MeshStandardMaterial({color:idx===4?0x48251e:0x291b2c}));
+ else if([5,7,8].includes(idx))m=new THREE.Mesh(new THREE.OctahedronGeometry(.65),new THREE.MeshStandardMaterial({color:idx===5?0x9bdfff:idx===7?0xe6d49a:0x886dff,emissive:idx===8?0x291b77:0x102030}));
+ else m=new THREE.Mesh(new THREE.ConeGeometry(.65,2.1,5),new THREE.MeshStandardMaterial({color:idx===1?0x244b38:idx===3?0x373044:0x425c48}));
+ m.position.set(x,idx===5||idx===7||idx===8?.7:1,m.position.z||z);m.rotation.y=i;scene.add(m);deco.push(m)}
+ player.position.set(0,0,0);yaw=0;$('floor').innerHTML=String(state.floor).padStart(2,'0')+' / 100<small>'+b[0]+'</small>';
+}
+function createMonster(){
+ const idx=Math.floor((state.floor-1)/10),tier=(state.floor-1)%10,boss=state.floor%10===0,scale=1+tier*.035+(boss?.5:0),g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:[0x718b68,0x3d7350,0x91816a,0x6d547f,0xd65c32,0x9eddf2,0x8c315a,0xd7c18b,0x7659d8,0xc63b55][idx],roughness:.8});
+ let body=new THREE.Mesh(new THREE.DodecahedronGeometry(.6*scale,1),mat);body.position.y=.8*scale;g.add(body);
+ let head=new THREE.Mesh(new THREE.SphereGeometry(.3*scale,10,8),mat);head.position.y=1.48*scale;g.add(head);
+ let eyeMat=new THREE.MeshBasicMaterial({color:idx>=6?0xff244d:0xffbd62});for(let x of [-.13,.13]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.05*scale,6,6),eyeMat);eye.position.set(x*scale,1.53*scale,.27*scale);g.add(eye)}
+ if([1,4,6,8,9].includes(idx))for(let s of [-1,1]){let h=new THREE.Mesh(new THREE.ConeGeometry(.13*scale,.62*scale,5),mat);h.position.set(s*.34*scale,1.95*scale,0);h.rotation.z=-s*.4;g.add(h)}
+ if([2,3,5,6].includes(idx))for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.BoxGeometry(.2*scale,.8*scale,.22*scale),mat);arm.position.set(s*.7*scale,.8*scale,0);arm.rotation.z=s*.35;g.add(arm)}
+ if([8,9].includes(idx))for(let i=0;i<4;i++){let sp=new THREE.Mesh(new THREE.ConeGeometry(.11*scale,.75*scale,5),mat);sp.position.set((i-1.5)*.27*scale,1.1*scale,-.4*scale);sp.rotation.x=-.8;g.add(sp)}
+ if(boss){let ring=new THREE.Mesh(new THREE.TorusGeometry(1.05*scale,.06*scale,6,20),new THREE.MeshBasicMaterial({color:0xff426b}));ring.position.y=.12;ring.rotation.x=Math.PI/2;g.add(ring)}
+ g.position.set(0,0,-5.2);return g;
+}
+function spawnEnemy(){
+ if(enemy)scene.remove(enemy);enemy=createMonster();scene.add(enemy);
+ let idx=Math.floor((state.floor-1)/10),names=biomes[idx][3],boss=state.floor%10===0,base=Math.round(35+state.floor*12);
+ enemyData={name:(boss?'樓層守關 Boss・':'')+names[(state.floor-1)%3],hp:base*(boss?4:1),max:base*(boss?4:1),atk:5+state.floor*1.5,boss};
+ $('enemy').style.display='block';$('enemyname').textContent=enemyData.name+(boss?' ★':'');updateEnemy();
+}
+function updateEnemy(){$('enemyfill').style.width=clamp(enemyData.hp/enemyData.max*100,0,100)+'%'}
+function updateHUD(){$('lv').textContent='Lv.'+state.level+' 冒險者';$('gold').textContent='◈ '+state.gold+' G';$('hptext').textContent='HP '+Math.ceil(state.hp)+' / '+state.maxHp;$('hp').style.width=clamp(state.hp/state.maxHp*100,0,100)+'%';let p=state.xp/(state.level*45);$('xptext').textContent='EXP '+Math.floor(p*100)+'%';$('xp').style.width=clamp(p*100,0,100)+'%'}
+let toastTimer;function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1700)}
+function particlesAt(pos,color,n=12){for(let i=0;i<n;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.045,5,5),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.17,(Math.random()-.5)*.22),life:.55})}}
+function hit(dmg,skill=false){if(!enemy||enemyData.hp<=0)return;enemyData.hp-=dmg;enemy.position.z-=.16;particlesAt(enemy.position.clone().add(new THREE.Vector3(0,1,0)),skill?0xa66aff:0x8ce6ff,skill?28:12);shake=skill?.2:.07;updateEnemy();toast((skill?'✦ 劍技命中 ':'命中 ')+ '-'+dmg);if(enemyData.hp<=0)defeat()}
+function defeat(){let boss=enemyData.boss,reward=12+state.floor*3+(boss?state.floor*8:0);state.kills++;state.gold+=reward;state.xp+=20+state.floor*4;state.chestTokens+=boss?2:1;if(state.xp>=state.level*45){state.xp-=state.level*45;state.level++;state.maxHp+=12;state.atk+=3;state.hp=Math.min(state.maxHp,state.hp+30);toast('升級！Lv.'+state.level)}else toast((boss?'BOSS 討伐！':'怪物討伐！')+' +'+reward+'G · 寶箱券');save();updateHUD();$('enemy').style.display='none';setTimeout(()=>{if(state.floor<100){state.floor++;makeWorld();spawnEnemy();toast('抵達第 '+state.floor+' 層')}else menu('final')},900)}
+function attack(){if(attackCD>0)return;attackCD=.48;sword.rotation.z=-1.2;setTimeout(()=>sword.rotation.z=0,150);if(enemyData&&enemyData.hp>0&&player.position.distanceTo(enemy.position)<7)hit(state.atk+Math.floor(Math.random()*7));else toast('靠近怪物再攻擊')}
+function skill(){if(skillCD>0)return;skillCD=5;sword.rotation.z=-2.2;setTimeout(()=>sword.rotation.z=0,260);if(enemyData&&enemyData.hp>0&&player.position.distanceTo(enemy.position)<9)hit(Math.round(state.atk*2.8+state.level*4),true);else{particlesAt(player.position.clone().add(new THREE.Vector3(0,1,0)),0xa66aff,24);toast('劍氣斬出！沒有命中目標')}}
+function dash(){if(dashCD>0)return;dashCD=1.7;let d=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));player.position.addScaledVector(d,3.2);particlesAt(player.position.clone().add(new THREE.Vector3(0,1,0)),0x65dfff,22);shake=.06;toast('疾風衝刺！')}
+function modal(title,body,buttons=[]){$('mtitle').textContent=title;$('mbody').innerHTML=body;$('macts').innerHTML='';buttons.forEach(b=>{let x=document.createElement('button');x.className='btn '+(b.gold?'gold':'');x.textContent=b.label;x.onclick=b.fn;$('macts').appendChild(x)});let close=document.createElement('button');close.className='btn';close.textContent='返回遊戲';close.onclick=closeModal;$('macts').appendChild(close);$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function menu(type){
+ if(type==='bag'){let list=state.inventory.length?state.inventory.map(i=>`<div class="item"><span class="${i.rarity}">【${i.rarity}】${i.name}</span><small>${i.kind}</small></div>`).join(''):'目前尚無掉落裝備。通關可獲得寶箱券。';modal('冒險者背包',`服裝：${state.costume}<br>武器：${state.weapon}<br>金幣：${state.gold} G<hr>${list}`)}
+ if(type==='shop'){let outfits=[['旅團制服',120],['銀月騎士',350],['深淵魔裝',700],['星辰聖衣',1200]];modal('浮界服裝商店','使用冒險金幣購買外觀。'+outfits.map(([n,p])=>`<div class="item"><span>${n}</span><b>${p} G</b></div>`).join(''),outfits.map(([n,p])=>({label:'購買 '+n,fn:()=>{if(state.owned.includes(n))toast('已經擁有');else if(state.gold<p)toast('金幣不足');else{state.gold-=p;state.owned.push(n);state.costume=n;save();updateHUD();toast('獲得服裝：'+n);menu('shop')}}})))}
+ if(type==='chest')modal('神秘寶箱',`<p>目前寶箱券：<b>${state.chestTokens}</b></p><p>稀有度：<span class="SSR">SSR</span>／<span class="SR">SR</span>／<span class="S">S</span>／<span class="A">A</span></p><p>每次擊敗怪物獲得 1 張券，樓層 Boss 額外獲得 2 張。每 10 抽至少獲得 SR。</p>`,[{label:'開啟 ×1',gold:true,fn:()=>openChest(1)},{label:'開啟 ×5',fn:()=>openChest(5)}]);
+ if(type==='final')modal('世界終焉','你抵達第 100 層，完成了浮界的冒險！你可以繼續挑戰紀錄或重新開始。',[{label:'重新開始',gold:true,fn:()=>{state={...defaults};save();closeModal();makeWorld();spawnEnemy();updateHUD()}}]);
+}
+function openChest(n){if(state.chestTokens<n){toast('寶箱券不足');return}let out=[];for(let i=0;i<n;i++){let r=Math.random(),rar=r<.025?'SSR':r<.12?'SR':r<.38?'S':'A';if((i===n-1)&&n>=10&&!out.some(x=>x.rarity==='SR'||x.rarity==='SSR'))rar='SR';let names={SSR:['天穹裁決者','龍魂聖衣','星界劍翼'],SR:['月影長劍','深淵披風','霜晶戰甲'],S:['騎士長劍','旅團披風','秘銀護甲'],A:['冒險者短劍','皮革護腕','治癒藥水']};let name=names[rar][Math.floor(Math.random()*names[rar].length)];let item={rarity:rar,name,kind:rar==='A'?'材料／消耗品':'裝備／外觀'};out.push(item);state.inventory.push(item);if(rar==='SSR')state.gold+=100}
+ state.chestTokens-=n;save();updateHUD();modal('寶箱開啟結果',out.map(i=>`<div class="item"><b class="${i.rarity}">【${i.rarity}】${i.name}</b><span>${i.kind}</span></div>`).join(''))}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);attackCD=Math.max(0,attackCD-dt);skillCD=Math.max(0,skillCD-dt);dashCD=Math.max(0,dashCD-dt);invul=Math.max(0,invul-dt);
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(dir.lengthSq()>.01){dir.normalize();player.position.addScaledVector(dir,dt*4.2);player.rotation.y=Math.atan2(-dir.x,-dir.z)}
+ if(enemy&&enemyData&&enemyData.hp>0){enemyMix+=dt;enemy.position.y=Math.sin(enemyMix*2.3)*.08;if(player.position.distanceTo(enemy.position)<2.25&&invul<=0){state.hp-=enemyData.atk*dt*.35;invul=.25;if(state.hp<=0){state.hp=state.maxHp;player.position.set(0,0,0);toast('你被擊倒了，已返回安全點');}updateHUD()}}
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.m.position.addScaledVector(p.v,dt);p.m.material.opacity=clamp(p.life*2,0,1);if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();particles.splice(i,1)}}
+ let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*7,player.position.y+4.1,player.position.z+Math.cos(yaw)*7);camera.position.lerp(target,.13);let look=new THREE.Vector3(player.position.x,player.position.y+1.1,player.position.z);camera.lookAt(look);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}
+ renderer.render(scene,camera)}
+// joystick
+const stick=$('stick'),knob=$('knob');let stickId=null;function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=39;if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.left=`calc(50% + ${dx}px)`;knob.style.top=`calc(50% + ${dy}px)`;moveX=dx/max;moveY=dy/max}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});function stopStick(e){if(e.pointerId!==stickId)return;stickId=null;moveX=moveY=0;knob.style.left='50%';knob.style.top='50%'}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+$('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});$('skill').addEventListener('pointerdown',e=>{e.preventDefault();skill()});$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+// camera drag anywhere except controls and menu
+renderer?.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=clamp(pitch+dy*.003,-.35,.35)});
+window.addEventListener('resize',resize);
+window.addEventListener('contextmenu',e=>e.preventDefault());
+init();
+window.menu=menu;
 </script>
-</body></html>
+</body>
+</html>
